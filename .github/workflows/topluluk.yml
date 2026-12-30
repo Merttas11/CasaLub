@@ -1,0 +1,24 @@
+name: Topluluk configi ekle
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  issues: write
+concurrency: topluluk
+jobs:
+  ekle:
+    if: github.event.label.name == 'onayla'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/ekle.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add topluluk.json
+          git commit -m "Topluluk configi eklendi" && git push
+      - run: gh issue close "$NO" --comment "Listeye eklendi."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NO: ${{ github.event.issue.number }}
